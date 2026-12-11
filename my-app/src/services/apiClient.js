@@ -1,6 +1,16 @@
 const API_BASE_URL = (
-  import.meta.env.VITE_API_BASE_URL || "http://localhost:5000/api"
+  import.meta.env.VITE_API_BASE_URL ||
+  (import.meta.env.DEV ? "http://localhost:5000/api" : "")
 ).replace(/\/$/, "");
+
+const getApiUrl = (path) => {
+  if (!API_BASE_URL) {
+    throw new Error(
+      "The production API URL is not configured. Set VITE_API_BASE_URL to your backend URL ending in /api."
+    );
+  }
+  return `${API_BASE_URL}${path}`;
+};
 
 const requestApi = async (path, options = {}) => {
   const headers = {
@@ -12,7 +22,7 @@ const requestApi = async (path, options = {}) => {
     headers.Authorization = `Bearer ${token}`;
   }
 
-  const response = await fetch(`${API_BASE_URL}${path}`, {
+  const response = await fetch(getApiUrl(path), {
     ...options,
     headers,
   });
@@ -74,7 +84,7 @@ export const getApiFile = async (path) => {
     headers.Authorization = `Bearer ${token}`;
   }
 
-  const response = await fetch(`${API_BASE_URL}${path}`, { headers });
+  const response = await fetch(getApiUrl(path), { headers });
   if (!response.ok) {
     let message = `Could not download the file (status ${response.status}).`;
     try {

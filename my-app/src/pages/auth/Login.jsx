@@ -157,22 +157,22 @@ const Login = () => {
             <img src="/images/njala-logo.jpg" alt="Njala University" className="h-14 w-14 rounded-full object-contain" />
           </div>
           <div>
-            <p className="text-base font-bold tracking-[0.14em]">NJALA UNIVERSITY</p>
-            <p className="mt-1 text-[10px] font-semibold tracking-[0.24em] text-[#a9c6dc]">KNOWLEDGE &amp; SERVICE</p>
+            <p className="text-base font-bold tracking-[0.14em]">Department of public Health Nursing</p>
+            <p className="mt-1 text-[10px] font-semibold tracking-[0.24em] text-[#a9c6dc]">School of Nursing &amp; Midwifery</p>
           </div>
         </header>
 
         <div className="relative z-10 my-auto max-w-xl py-12">
           <div className="mb-7 flex items-center gap-3 text-xs font-bold uppercase tracking-[0.22em] text-[#d8b44e]">
             <span className="h-px w-10 bg-[#d4a017]" />
-            Learning Management System
+           Department public Health Nursing Learning Management System
           </div>
           <h1 className="max-w-lg text-5xl font-bold leading-[1.08] tracking-tight xl:text-[3.5rem]">
-            Advance knowledge.
-            <span className="mt-2 block text-[#e1b94a]">Improve communities.</span>
+            Promoting Health Preventing Disease .
+            <span className="mt-2 block text-[#e1b94a]">And Tranforming Community.</span>
           </h1>
           <p className="mt-6 max-w-lg text-base leading-7 text-[#c2d2df]">
-            Your academic workspace for courses, learning resources, assignments and progress at Njala University.
+             College of Medical Sciences And Njala University.
           </p>
 
           <div className="mt-10 grid max-w-lg grid-cols-2 gap-4">

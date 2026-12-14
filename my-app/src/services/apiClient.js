@@ -22,10 +22,18 @@ const requestApi = async (path, options = {}) => {
     headers.Authorization = `Bearer ${token}`;
   }
 
-  const response = await fetch(getApiUrl(path), {
-    ...options,
-    headers,
-  });
+  let response;
+  try {
+    response = await fetch(getApiUrl(path), {
+      ...options,
+      headers,
+    });
+  } catch (error) {
+    const apiUrl = getApiUrl(path);
+    throw new Error(
+      `Cannot connect to the API at ${apiUrl}. Start the backend server and try again.`
+    );
+  }
 
   let payload;
   try {

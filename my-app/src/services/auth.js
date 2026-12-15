@@ -7,6 +7,8 @@ export const loginUser = ({ email, password, role }) =>
     role,
   });
 
+export const logoutUser = () => postApiData("/auth/logout", {});
+
 export const registerLecturer = (formData) =>
   postApiData("/auth/register-lecturer", {
     fullName: formData.fullName.trim(),

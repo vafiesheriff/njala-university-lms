@@ -27,6 +27,7 @@ const requestApi = async (path, options = {}) => {
     response = await fetch(getApiUrl(path), {
       ...options,
       headers,
+      credentials: "include",
     });
   } catch (error) {
     const apiUrl = getApiUrl(path);
@@ -92,7 +93,10 @@ export const getApiFile = async (path) => {
     headers.Authorization = `Bearer ${token}`;
   }
 
-  const response = await fetch(getApiUrl(path), { headers });
+  const response = await fetch(getApiUrl(path), {
+    headers,
+    credentials: "include",
+  });
   if (!response.ok) {
     let message = `Could not download the file (status ${response.status}).`;
     try {

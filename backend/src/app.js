@@ -1,5 +1,6 @@
 import "./config/loadEnv.js";
 import express from "express";
+import cookieParser from "cookie-parser";
 import corsMiddleware from "./middleware/corsMiddleware.js";
 import authRoutes from "./routes/authRoutes.js";
 import academicResultRoutes from "./routes/academicResultRoutes.js";
@@ -11,6 +12,7 @@ import adminRoutes from "./routes/adminRoutes.js";
 const app = express();
 
 app.use(corsMiddleware);
+app.use(cookieParser());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 

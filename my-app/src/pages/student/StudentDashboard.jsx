@@ -18,6 +18,7 @@ import {
   getResultPdf,
   listPublishedResults,
 } from "../../services/academicResults";
+import { logoutUser } from "../../services/auth";
 import {
   listStudentAssignments,
   submitStudentAssignment,
@@ -264,7 +265,12 @@ const StudentDashboard = () => {
     }
   };
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    try {
+      await logoutUser();
+    } catch (error) {
+      console.error("Could not clear the server session.", error);
+    }
     localStorage.removeItem("token");
     localStorage.removeItem("user");
     navigate("/login");

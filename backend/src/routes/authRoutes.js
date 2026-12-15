@@ -25,6 +25,19 @@ const lecturerRegistrationLimit = rateLimit({
 });
 
 router.post("/login", loginUser);
+router.post("/logout", (req, res) => {
+  const isProduction = process.env.NODE_ENV === "production";
+  res.clearCookie("auth_token", {
+    httpOnly: true,
+    secure: isProduction,
+    sameSite: isProduction ? "none" : "lax",
+    path: "/",
+  });
+  return res.status(200).json({
+    success: true,
+    message: "Signed out successfully.",
+  });
+});
 router.post(
   "/register-lecturer",
   lecturerRegistrationLimit,

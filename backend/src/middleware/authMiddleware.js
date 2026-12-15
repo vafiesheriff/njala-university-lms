@@ -5,8 +5,10 @@ import normalizeRole from "../utils/normalizeRole.js";
 export const requireAuth = async (req, res, next) => {
   const authorization = req.get("authorization") || "";
   const [scheme, token] = authorization.split(" ");
+  const cookieToken = req.cookies?.auth_token;
+  const bearerToken = scheme === "Bearer" && token ? token : cookieToken;
 
-  if (scheme !== "Bearer" || !token) {
+  if (!bearerToken) {
     return res.status(401).json({
       success: false,
       message: "Please sign in to continue.",
@@ -14,7 +16,7 @@ export const requireAuth = async (req, res, next) => {
   }
 
   try {
-    const payload = jwt.verify(token, process.env.JWT_SECRET);
+    const payload = jwt.verify(bearerToken, process.env.JWT_SECRET);
     if (typeof payload === "string" || !payload.id) {
       return res.status(401).json({
         success: false,

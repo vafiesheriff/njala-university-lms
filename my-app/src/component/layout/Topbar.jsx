@@ -1,11 +1,17 @@
 
 import { Menu, Bell, UserCircle, LogOut } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { logoutUser } from "../../services/auth";
 
 const Topbar = ({ onMenuClick, title = "Dashboard" }) => {
   const navigate = useNavigate();
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    try {
+      await logoutUser();
+    } catch (error) {
+      console.error("Could not clear the server session.", error);
+    }
     localStorage.removeItem("token");
     localStorage.removeItem("user");
     navigate("/login");

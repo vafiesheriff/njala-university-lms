@@ -9,7 +9,7 @@
     "bootstrap-admin": "node src/scripts/bootstrapAdmin.js admin",
     "create-lecturer": "node src/scripts/bootstrapAdmin.js lecturer",
     "reset-admin-password": "node src/scripts/resetAdminPassword.js",
-     "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],
   "author": "",
@@ -22,7 +22,7 @@
     "cors": "^2.8.6",
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
-    "express-rate-limit": "^8.7.5",
+    "express-rate-limit": "^8.7.6",
     "express-validator": "^7.3.2",
     "helmet": "^9.0.0",
     "jsonwebtoken": "^9.0.3",

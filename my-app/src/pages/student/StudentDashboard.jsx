@@ -153,24 +153,31 @@ const StudentDashboard = () => {
   useEffect(() => {
     let active = true;
 
-    listLectureNotes()
-      .then((notes) => {
-        if (active) setLectureNotes(notes);
-      })
-      .catch((error) => {
+    const loadLectureNotes = async () => {
+      try {
+        const notes = await listLectureNotes();
+        if (active) {
+          setLectureNotes(notes);
+          setLectureNotesError("");
+        }
+      } catch (error) {
         console.error("Could not load published lecture notes.", error);
         if (active) {
           setLectureNotesError(
-            "Could not load lecture materials from the server. Please try again later."
+            error.message || "Could not load lecture materials from the server."
           );
         }
-      })
-      .finally(() => {
+      } finally {
         if (active) setLectureNotesLoading(false);
-      });
+      }
+    };
+
+    loadLectureNotes();
+    const refreshInterval = window.setInterval(loadLectureNotes, 60_000);
 
     return () => {
       active = false;
+      window.clearInterval(refreshInterval);
     };
   }, []);
 

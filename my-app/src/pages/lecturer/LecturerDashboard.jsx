@@ -83,6 +83,7 @@ const LecturerDashboard = () => {
 
   const [gradeForm, setGradeForm] = useState({});
   const [materialList, setMaterialList] = useState([]);
+  const [uploadingMaterial, setUploadingMaterial] = useState(false);
   const [deletingMaterialId, setDeletingMaterialId] = useState("");
   const [deletingAssignmentId, setDeletingAssignmentId] = useState("");
 
@@ -304,6 +305,7 @@ const LecturerDashboard = () => {
   // UPLOAD LECTURE MATERIAL
   const handleUploadMaterial = async (e) => {
     e.preventDefault();
+    if (uploadingMaterial) return;
 
     if (!materialForm.title.trim()) {
       showNotice("Enter a lecture material title.", "error");
@@ -326,6 +328,7 @@ const LecturerDashboard = () => {
     }
 
     const form = e.currentTarget;
+    setUploadingMaterial(true);
     try {
       await createLecturerNote(materialForm);
       setMaterialForm({
@@ -338,6 +341,8 @@ const LecturerDashboard = () => {
       showNotice("Lecture material published successfully.");
     } catch (error) {
       showNotice(error.message || "Could not upload lecture material.", "error");
+    } finally {
+      setUploadingMaterial(false);
     }
   };
 
@@ -1290,15 +1295,19 @@ const LecturerDashboard = () => {
               }
               className="w-full rounded-xl border border-slate-200 bg-slate-50 p-3"
             />
+            <p className="mt-2 text-sm text-slate-500">
+              PDF, DOC, DOCX, PPT, or PPTX. Maximum file size: 20 MB.
+            </p>
           </div>
         </div>
 
         <button
           type="submit"
-          className="mt-5 flex items-center gap-2 rounded-xl bg-blue-950 px-6 py-3 font-semibold text-white"
+          disabled={uploadingMaterial}
+          className="mt-5 flex items-center gap-2 rounded-xl bg-blue-950 px-6 py-3 font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60"
         >
           <Upload size={18} />
-          Upload Material
+          {uploadingMaterial ? "Uploading..." : "Upload Material"}
         </button>
       </form>
 

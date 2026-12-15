@@ -269,7 +269,7 @@ export const createStaffAccount = async (req, res, next) => {
 };
 
 export const registerLecturer = async (req, res, next) => {
-  const registrationCode = process.env.LECTURER_REGISTRATION_CODE;
+  const registrationCode = process.env.LECTURER_REGISTRATION_CODE?.trim();
   if (!registrationCode) {
     return res.status(503).json({
       success: false,
@@ -288,7 +288,9 @@ export const registerLecturer = async (req, res, next) => {
   } = req.body;
 
   const suppliedCodeBuffer =
-    typeof suppliedCode === "string" ? Buffer.from(suppliedCode) : Buffer.alloc(0);
+    typeof suppliedCode === "string"
+      ? Buffer.from(suppliedCode.trim())
+      : Buffer.alloc(0);
   const registrationCodeBuffer = Buffer.from(registrationCode);
   if (
     suppliedCodeBuffer.length !== registrationCodeBuffer.length ||

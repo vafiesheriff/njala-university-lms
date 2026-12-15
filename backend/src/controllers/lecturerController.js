@@ -223,15 +223,22 @@ export const deleteLecturerAssignment = async (req, res, next) => {
 
 export const createLecturerNote = async (req, res, next) => {
   const { title, courseId } = req.body;
-  if (
-    typeof title !== "string" ||
-    !title.trim() ||
-    !mongoose.isValidObjectId(courseId) ||
-    !req.file
-  ) {
+  if (typeof title !== "string" || !title.trim()) {
     return res.status(400).json({
       success: false,
-      message: "Enter a title, select a course, and choose a lecture file.",
+      message: "Enter a lecture material title.",
+    });
+  }
+  if (!mongoose.isValidObjectId(courseId)) {
+    return res.status(400).json({
+      success: false,
+      message: "Select a valid course for this lecture material.",
+    });
+  }
+  if (!req.file) {
+    return res.status(400).json({
+      success: false,
+      message: "Choose a lecture file to upload.",
     });
   }
 

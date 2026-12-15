@@ -172,7 +172,7 @@ const Login = () => {
             <span className="mt-2 block text-[#e1b94a]">And Tranforming Community.</span>
           </h1>
           <p className="mt-6 max-w-lg text-base leading-7 text-[#c2d2df]">
-             College of Medical Sciences And Njala University.
+             College of Medical Sciences,Njala University.
           </p>
 
           <div className="mt-10 grid max-w-lg grid-cols-2 gap-4">

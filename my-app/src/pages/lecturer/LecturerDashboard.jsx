@@ -305,8 +305,23 @@ const LecturerDashboard = () => {
   const handleUploadMaterial = async (e) => {
     e.preventDefault();
 
+    if (!materialForm.title.trim()) {
+      showNotice("Enter a lecture material title.", "error");
+      return;
+    }
+
+    if (!materialForm.course) {
+      showNotice(
+        courses.length
+          ? "Select a course before uploading lecture material."
+          : "No courses are assigned to your lecturer account. Contact an administrator.",
+        "error"
+      );
+      return;
+    }
+
     if (!materialForm.file) {
-      showNotice("Please select a lecture material file.");
+      showNotice("Please select a lecture material file.", "error");
       return;
     }
 
@@ -1238,6 +1253,7 @@ const LecturerDashboard = () => {
               Select Course
             </label>
             <select
+              required
               value={materialForm.course}
               onChange={(e) =>
                 setMaterialForm({
@@ -1247,6 +1263,9 @@ const LecturerDashboard = () => {
               }
               className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3"
             >
+              <option value="">
+                {courses.length ? "Select a course" : "No courses assigned"}
+              </option>
               {courses.map((course) => (
                 <option key={course.id} value={course.id}>
                   {course.name}

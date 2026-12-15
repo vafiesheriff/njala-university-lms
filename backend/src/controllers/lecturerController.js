@@ -3,7 +3,9 @@ import Assignment from "../models/Assignment.js";
 import Attendance from "../models/Attendances.js";
 import Course from "../models/Course.js";
 import LectureNote from "../models/LectureNote.js";
+import Notification from "../models/Notification.js";
 import Submission from "../models/Submission.js";
+import User from "../models/user.js";
 import cloudinary from "../config/cloudinary.js";
 
 const uploadFile = (file, folder) =>
@@ -274,6 +276,46 @@ export const createLecturerNote = async (req, res, next) => {
         isPublished: true,
       });
 
+      try {
+        const students = await User.find({
+          role: "student",
+          isActive: true,
+          academicLevel: course.academicLevel,
+        })
+          .select("_id")
+          .lean();
+
+        if (students.length > 0) {
+          await Notification.insertMany(
+            students.map((student) => ({
+              recipient: student._id,
+              type: "lecture-note",
+              title: "New lecture material",
+              message: `${title.trim()} is now available for ${course.courseCode}.`,
+              lectureNote: lectureNote._id,
+              course: course._id,
+            }))
+          );
+        }
+      } catch (error) {
+        try {
+          await Notification.deleteMany({ lectureNote: lectureNote._id });
+        } catch (cleanupError) {
+          console.error("Could not remove partial lecture notifications.", cleanupError);
+        }
+        try {
+          await lectureNote.deleteOne();
+        } catch (cleanupError) {
+          console.error("Could not remove lecture material after notification failure.", cleanupError);
+        }
+        try {
+          await removeUploadedFile(uploadedFile.public_id);
+        } catch (cleanupError) {
+          console.error("Could not remove uploaded file after notification failure.", cleanupError);
+        }
+        throw error;
+      }
+
       return res.status(201).json({
         success: true,
         message: "Lecture material published successfully.",
@@ -308,6 +350,7 @@ export const deleteLecturerNote = async (req, res, next) => {
       });
     }
 
+    await Notification.deleteMany({ lectureNote: note._id });
     await note.deleteOne();
     const fileRemoved = await removeUploadedFile(note.publicId);
     return res.json({

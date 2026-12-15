@@ -28,6 +28,10 @@ import {
   getLectureNotePdf,
   listLectureNotes,
 } from "../../services/lectureNotes";
+import {
+  listNotifications,
+  markNotificationsRead,
+} from "../../services/notifications";
 
 const navigation = [
   { label: "Overview", icon: LayoutDashboard },
@@ -82,6 +86,9 @@ const StudentDashboard = () => {
   const [lectureNotes, setLectureNotes] = useState([]);
   const [lectureNotesLoading, setLectureNotesLoading] = useState(true);
   const [lectureNotesError, setLectureNotesError] = useState("");
+  const [notifications, setNotifications] = useState([]);
+  const [notificationsError, setNotificationsError] = useState("");
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [pdfPreview, setPdfPreview] = useState(null);
   const [pdfPreviewLoading, setPdfPreviewLoading] = useState(false);
 
@@ -111,6 +118,35 @@ const StudentDashboard = () => {
 
     return () => {
       active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+
+    const loadNotifications = async () => {
+      try {
+        const items = await listNotifications();
+        if (active) {
+          setNotifications(items);
+          setNotificationsError("");
+        }
+      } catch (error) {
+        console.error("Could not load student notifications.", error);
+        if (active) {
+          setNotificationsError(
+            error.message || "Could not load your notifications."
+          );
+        }
+      }
+    };
+
+    loadNotifications();
+    const refreshInterval = window.setInterval(loadNotifications, 60_000);
+
+    return () => {
+      active = false;
+      window.clearInterval(refreshInterval);
     };
   }, []);
 
@@ -274,6 +310,25 @@ const StudentDashboard = () => {
     localStorage.removeItem("token");
     localStorage.removeItem("user");
     navigate("/login");
+  };
+
+  const handleNotificationsClick = async () => {
+    const opening = !notificationsOpen;
+    setNotificationsOpen(opening);
+    if (!opening || !notifications.some((item) => !item.readAt)) return;
+
+    try {
+      await markNotificationsRead();
+      const readAt = new Date().toISOString();
+      setNotifications((current) =>
+        current.map((item) => ({ ...item, readAt: item.readAt || readAt }))
+      );
+    } catch (error) {
+      console.error("Could not mark notifications as read.", error);
+      setNotificationsError(
+        error.message || "Could not mark notifications as read."
+      );
+    }
   };
 
   // Select assignment document
@@ -1262,11 +1317,73 @@ const StudentDashboard = () => {
               <h1 className="text-lg font-bold text-slate-900">{activePage}</h1>
             </div>
           </div>
-          <div className="flex items-center gap-2">
-            <button className="relative rounded-xl border border-slate-200 p-2.5 text-slate-500 transition hover:bg-slate-50" aria-label="Notifications">
+          <div className="relative flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handleNotificationsClick}
+              aria-label="Notifications"
+              aria-expanded={notificationsOpen}
+              className="relative rounded-xl border border-slate-200 p-2.5 text-slate-500 transition hover:bg-slate-50"
+            >
               <Bell size={19} />
-              <span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-red-500" />
+              {notifications.some((item) => !item.readAt) && (
+                <span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-red-500" />
+              )}
             </button>
+            {notificationsOpen && (
+              <section
+                aria-label="Notifications"
+                className="absolute right-0 top-full z-50 mt-2 max-h-[min(70vh,28rem)] w-[min(22rem,calc(100vw-2rem))] overflow-y-auto rounded-xl border border-slate-200 bg-white p-3 shadow-xl"
+              >
+                <h2 className="px-2 py-1 text-sm font-bold text-slate-800">
+                  Notifications
+                </h2>
+                {notificationsError ? (
+                  <p role="alert" className="p-3 text-sm text-red-700">
+                    {notificationsError}
+                  </p>
+                ) : notifications.length === 0 ? (
+                  <p className="p-3 text-sm text-slate-500">
+                    You have no notifications yet.
+                  </p>
+                ) : (
+                  <ul className="mt-1 divide-y divide-slate-100">
+                    {notifications.map((item) => (
+                      <li key={item._id}>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setActivePage("My Modules");
+                            setNotificationsOpen(false);
+                          }}
+                          className="w-full rounded-lg px-2 py-3 text-left hover:bg-slate-50"
+                        >
+                          <span className="flex items-start gap-2">
+                            {!item.readAt && (
+                              <span
+                                aria-label="Unread"
+                                className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-blue-600"
+                              />
+                            )}
+                            <span>
+                              <span className="block text-sm font-semibold text-slate-800">
+                                {item.title}
+                              </span>
+                              <span className="mt-1 block text-xs text-slate-600">
+                                {item.message}
+                              </span>
+                              <span className="mt-1 block text-xs text-slate-400">
+                                {new Date(item.createdAt).toLocaleString()}
+                              </span>
+                            </span>
+                          </span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+            )}
             <button onClick={() => setActivePage("My Profile")} className="flex items-center gap-2 rounded-xl border border-slate-200 p-1.5 pr-3 transition hover:bg-slate-50">
               {student.profilePicture ? (
                 <img

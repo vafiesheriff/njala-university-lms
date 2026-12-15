@@ -3,6 +3,8 @@ import cors from "cors";
 const allowedOrigins = [
   "http://localhost:5173",
   "https://njala-university-lms-1.onrender.com",
+  "https://departmentofpublichealthnursingnusonm.com",
+  "https://www.departmentofpublichealthnursingnusonm.com",
 ];
 
 const corsMiddleware = cors({

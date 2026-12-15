@@ -8,6 +8,7 @@ import assignmentRoutes from "./routes/assignmentRoutes.js";
 import lectureNoteRoutes from "./routes/lectureNoteRoutes.js";
 import lecturerRoutes from "./routes/lecturerRoutes.js";
 import adminRoutes from "./routes/adminRoutes.js";
+import notificationRoutes from "./routes/notificationRoutes.js";
 
 const app = express();
 
@@ -22,6 +23,7 @@ app.use("/api/assignments", assignmentRoutes);
 app.use("/api/lecture-notes", lectureNoteRoutes);
 app.use("/api/lecturer", lecturerRoutes);
 app.use("/api/admin", adminRoutes);
+app.use("/api/notifications", notificationRoutes);
 
 app.get("/", (req, res) => {
   res.json({
